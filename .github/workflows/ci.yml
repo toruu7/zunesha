@@ -77,9 +77,15 @@ jobs:
           exit "$rc"
 
   installer:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Version bump script
+        run: sh scripts/test-bump-version.sh
       - name: Installer PATH integration
         run: |
           set +e

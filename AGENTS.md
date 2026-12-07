@@ -14,6 +14,16 @@ git tag vX.Y.Z
 git push origin master vX.Y.Z
 ```
 
+Or let the script commit and tag (it never pushes):
+
+```sh
+sh scripts/bump-version.sh --release major|minor|patch
+git push origin master vX.Y.Z
+```
+
+The script refuses to run when the version files have uncommitted changes or
+the tag already exists, and it changes nothing unless all four files update.
+
 Choose the bump from the change:
 
 - **major** — breaking changes;
@@ -32,4 +42,5 @@ cargo fmt --all --check
 cargo clippy --all-targets -- -D warnings
 cargo test --workspace
 sh scripts/test-install.sh
+sh scripts/test-bump-version.sh
 ```

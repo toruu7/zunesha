@@ -1,0 +1,12 @@
+# Keep LF in the working tree on every platform. Shell scripts with CRLF break
+# their shebang and the exact-line matching in scripts/bump-version.sh.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary

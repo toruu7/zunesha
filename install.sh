@@ -370,8 +370,13 @@ try_prebuilt() {
     cand=$(find "$TMP/extract" -maxdepth 2 -type f -name zou 2>/dev/null | head -n 1)
     [ -n "$cand" ] || { note "no 'zou' binary inside the tarball; skipping prebuilt"; return 1; }
 
-    mkdir -p "$BIN_DIR"
-    cp "$cand" "$BIN.tmp.$$" && chmod 0755 "$BIN.tmp.$$" && mv -f "$BIN.tmp.$$" "$BIN"
+    # try_prebuilt runs as an `if` condition, where `set -e` is off: check
+    # each write. A write failure is fatal — a source build would hit it too.
+    mkdir -p "$BIN_DIR" 2>/dev/null || die "cannot create $BIN_DIR (is --prefix writable?)"
+    if ! { cp "$cand" "$BIN.tmp.$$" && chmod 0755 "$BIN.tmp.$$" && mv -f "$BIN.tmp.$$" "$BIN"; } 2>/dev/null; then
+        rm -f "$BIN.tmp.$$"
+        die "cannot write $BIN (is --prefix writable?)"
+    fi
     # A release tarball may ship the dashboard too.
     dash=$(find "$TMP/extract" -maxdepth 3 -type f -path '*/web/out/index.html' 2>/dev/null | head -n 1)
     if [ -n "$dash" ] && [ "$DASHBOARD" = 1 ]; then
